@@ -1,0 +1,52 @@
+-- Knockback Stick Brookhaven (Cực mạnh)
+-- GUI Toggle + Kéo thả
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "KnockbackGUI"
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0,150,0,50)
+Frame.Position = UDim2.new(0,50,0,50)
+Frame.BackgroundColor3 = Color3.fromRGB(50,50,50)
+Frame.Active = true
+Frame.Draggable = true
+
+local ToggleBtn = Instance.new("TextButton", Frame)
+ToggleBtn.Size = UDim2.new(1,0,1,0)
+ToggleBtn.Text = "Knockback Stick OFF"
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(100,100,100)
+
+local StickActive = false
+local Stick = Instance.new("Part")
+Stick.Size = Vector3.new(1,5,1)
+Stick.Anchored = false
+Stick.CanCollide = true
+Stick.BrickColor = BrickColor.new("Bright red")
+Stick.Parent = workspace
+Stick.Position = LocalPlayer.Character.HumanoidRootPart.Position + Vector3.new(0,5,0)
+Stick.Transparency = 0.3
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    StickActive = not StickActive
+    ToggleBtn.Text = StickActive and "Knockback Stick ON" or "Knockback Stick OFF"
+end)
+
+game:GetService("RunService").Stepped:Connect(function()
+    if StickActive and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        Stick.CFrame = LocalPlayer.Character.HumanoidRootPart.CFrame + (LocalPlayer.Character.HumanoidRootPart.CFrame.LookVector * 3)
+    end
+end)
+
+Stick.Touched:Connect(function(hit)
+    if StickActive and hit.Parent and hit.Parent:FindFirstChild("Humanoid") and hit.Parent ~= LocalPlayer.Character then
+        local bodyVel = Instance.new("BodyVelocity")
+        bodyVel.Velocity = (hit.Position - LocalPlayer.Character.HumanoidRootPart.Position).Unit * 200 -- cực mạnh
+        bodyVel.MaxForce = Vector3.new(1e5,1e5,1e5)
+        bodyVel.Parent = hit
+        game.Debris:AddItem(bodyVel,0.3)
+    end
+end)
